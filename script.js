@@ -25,7 +25,7 @@ if (mobileMenuToggle) {
 const navLinks = document.querySelectorAll('.nav-menu a');
 navLinks.forEach(link => {
     link.addEventListener('click', () => {
-        if (window.innerWidth <= 768) {
+        if (window.innerWidth <= 968) {
             navMenu.classList.remove('active');
             const spans = mobileMenuToggle.querySelectorAll('span');
             spans.forEach(span => {
@@ -42,7 +42,7 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         e.preventDefault();
         const target = document.querySelector(this.getAttribute('href'));
         if (target) {
-            const offsetTop = target.offsetTop - 80; // Account for fixed navbar
+            const offsetTop = target.offsetTop - 80;
             window.scrollTo({
                 top: offsetTop,
                 behavior: 'smooth'
@@ -72,109 +72,6 @@ window.addEventListener('scroll', () => {
     });
 });
 
-// Contact Form Handling
-const contactForm = document.getElementById('contactForm');
-
-if (contactForm) {
-    contactForm.addEventListener('submit', function(e) {
-        e.preventDefault();
-        
-        // Get form values
-        const name = document.getElementById('name').value;
-        const email = document.getElementById('email').value;
-        const company = document.getElementById('company').value;
-        const message = document.getElementById('message').value;
-
-        // Basic validation
-        if (!name || !email || !message) {
-            showNotification('Please fill in all required fields', 'error');
-            return;
-        }
-
-        // Email validation
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(email)) {
-            showNotification('Please enter a valid email address', 'error');
-            return;
-        }
-
-        // In a real application, you would send this data to a server
-        // For now, we'll just show a success message
-        console.log('Form submitted:', { name, email, company, message });
-        
-        showNotification('Thank you for your message! We will get back to you soon.', 'success');
-        
-        // Reset form
-        contactForm.reset();
-    });
-}
-
-// Notification function
-function showNotification(message, type = 'success') {
-    // Remove any existing notifications
-    const existingNotification = document.querySelector('.notification');
-    if (existingNotification) {
-        existingNotification.remove();
-    }
-
-    // Create notification element
-    const notification = document.createElement('div');
-    notification.className = `notification ${type}`;
-    notification.textContent = message;
-    
-    // Add styles
-    notification.style.cssText = `
-        position: fixed;
-        top: 100px;
-        right: 20px;
-        background: ${type === 'success' ? '#27AE60' : '#E74C3C'};
-        color: white;
-        padding: 1rem 1.5rem;
-        border-radius: 5px;
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-        z-index: 10000;
-        animation: slideInRight 0.3s ease-out;
-    `;
-
-    // Add animation
-    const style = document.createElement('style');
-    style.textContent = `
-        @keyframes slideInRight {
-            from {
-                transform: translateX(400px);
-                opacity: 0;
-            }
-            to {
-                transform: translateX(0);
-                opacity: 1;
-            }
-        }
-        @keyframes slideOutRight {
-            from {
-                transform: translateX(0);
-                opacity: 1;
-            }
-            to {
-                transform: translateX(400px);
-                opacity: 0;
-            }
-        }
-    `;
-    document.head.appendChild(style);
-
-    // Add to page
-    document.body.appendChild(notification);
-
-    // Remove after 5 seconds
-    setTimeout(() => {
-        notification.style.animation = 'slideOutRight 0.3s ease-out';
-        setTimeout(() => {
-            notification.remove();
-            style.remove();
-        }, 300);
-    }, 5000);
-}
-
 // Intersection Observer for fade-in animations
 const observerOptions = {
     threshold: 0.1,
@@ -190,9 +87,11 @@ const observer = new IntersectionObserver((entries) => {
     });
 }, observerOptions);
 
-// Observe all cards and sections for animation
+// Observe elements for animation
 document.addEventListener('DOMContentLoaded', () => {
-    const animatedElements = document.querySelectorAll('.service-card, .cyber-card, .reason-item, .info-item');
+    const animatedElements = document.querySelectorAll(
+        '.service-card, .cyber-card, .reason-item, .info-box, .compliance-card'
+    );
     
     animatedElements.forEach(el => {
         el.style.opacity = '0';
@@ -202,7 +101,78 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-// Add active class to current page in navigation
+// Navbar background change on scroll
+const navbar = document.querySelector('.navbar');
+let lastScroll = 0;
+
+window.addEventListener('scroll', () => {
+    const currentScroll = window.pageYOffset;
+    
+    if (currentScroll > 50) {
+        navbar.style.boxShadow = '0 4px 30px rgba(0, 0, 0, 0.7)';
+    } else {
+        navbar.style.boxShadow = '0 2px 20px rgba(0, 0, 0, 0.5)';
+    }
+    
+    lastScroll = currentScroll;
+});
+
+// Contact form enhancement (Formspree handles submission)
+const contactForm = document.querySelector('.contact-form');
+if (contactForm) {
+    // Add loading state on submit
+    contactForm.addEventListener('submit', function(e) {
+        const submitButton = this.querySelector('button[type="submit"]');
+        submitButton.classList.add('loading');
+        submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+        submitButton.disabled = true;
+    });
+
+    // Handle Formspree response (they redirect on success by default)
+    // You can customize this in Formspree settings
+}
+
+// Form field validations
+const emailField = document.getElementById('email');
+const nameField = document.getElementById('name');
+const messageField = document.getElementById('message');
+
+if (emailField) {
+    emailField.addEventListener('blur', function() {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (this.value && !emailRegex.test(this.value)) {
+            this.style.borderColor = '#E53E3E';
+        } else {
+            this.style.borderColor = '';
+        }
+    });
+}
+
+// Character counter for message field
+if (messageField) {
+    const counter = document.createElement('div');
+    counter.className = 'char-counter';
+    counter.style.cssText = `
+        text-align: right;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        margin-top: 0.3rem;
+    `;
+    messageField.parentElement.appendChild(counter);
+
+    messageField.addEventListener('input', function() {
+        const length = this.value.length;
+        counter.textContent = `${length} characters`;
+        
+        if (length < 20) {
+            counter.style.color = '#E53E3E';
+        } else {
+            counter.style.color = 'var(--text-muted)';
+        }
+    });
+}
+
+// Add active class to current section
 const currentPage = window.location.pathname;
 navLinks.forEach(link => {
     if (link.getAttribute('href') === currentPage) {
@@ -210,14 +180,34 @@ navLinks.forEach(link => {
     }
 });
 
-// Navbar background change on scroll
-const navbar = document.querySelector('.navbar');
+// Parallax effect for hero
 window.addEventListener('scroll', () => {
-    if (window.scrollY > 50) {
-        navbar.style.boxShadow = '0 5px 20px rgba(0, 0, 0, 0.1)';
-    } else {
-        navbar.style.boxShadow = '0 2px 10px rgba(0, 0, 0, 0.1)';
+    const hero = document.querySelector('.hero');
+    if (hero) {
+        const scrolled = window.pageYOffset;
+        hero.style.transform = `translateY(${scrolled * 0.5}px)`;
     }
+});
+
+// Badge hover effects
+const badges = document.querySelectorAll('.badge');
+badges.forEach(badge => {
+    badge.addEventListener('mouseenter', function() {
+        this.style.transform = 'translateY(-2px) scale(1.05)';
+    });
+    
+    badge.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0) scale(1)';
+    });
+});
+
+// Service card click to expand (optional feature)
+const serviceCards = document.querySelectorAll('.service-card');
+serviceCards.forEach(card => {
+    card.addEventListener('click', function() {
+        // Optional: Add expansion logic here
+        this.style.transition = 'all 0.3s ease';
+    });
 });
 
 // Prevent form resubmission on page refresh
@@ -225,4 +215,54 @@ if (window.history.replaceState) {
     window.history.replaceState(null, null, window.location.href);
 }
 
-console.log('Digi-T-Kanta website loaded successfully!');
+// Console log for debugging
+console.log('✓ Digi-T-Kanta website loaded successfully');
+console.log('✓ Formspree integration active');
+console.log('✓ Font Awesome icons loaded');
+
+// Add a subtle cursor effect on interactive elements
+document.addEventListener('mousemove', (e) => {
+    const interactiveElements = document.querySelectorAll('a, button, .service-card, .cyber-card');
+    interactiveElements.forEach(element => {
+        const rect = element.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
+            element.style.cursor = 'pointer';
+        }
+    });
+});
+
+// Detect if user prefers reduced motion
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+if (prefersReducedMotion.matches) {
+    // Disable animations for users who prefer reduced motion
+    document.querySelectorAll('*').forEach(el => {
+        el.style.animation = 'none';
+        el.style.transition = 'none';
+    });
+}
+
+// Add loading animation to images
+document.querySelectorAll('img').forEach(img => {
+    img.addEventListener('load', function() {
+        this.style.opacity = '1';
+    });
+    img.style.opacity = '0';
+    img.style.transition = 'opacity 0.3s';
+});
+
+// Service selection auto-scroll to form
+const serviceLinks = document.querySelectorAll('[href="#contact"]');
+serviceLinks.forEach(link => {
+    link.addEventListener('click', () => {
+        setTimeout(() => {
+            const serviceField = document.getElementById('service');
+            if (serviceField) {
+                serviceField.focus();
+            }
+        }, 1000);
+    });
+});
